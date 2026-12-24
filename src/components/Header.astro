@@ -1,0 +1,187 @@
+---
+import { getCopy, localPath } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import type { Tone } from '../lib/rules.ts';
+import { site } from '../site.ts';
+import Button from './Button.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+
+interface Props {
+  locale: Locale;
+  tone: Tone;
+}
+const { locale, tone } = Astro.props;
+const t = getCopy(locale);
+const home = localPath(locale, '/');
+// Keep the offer on the enquiry, including when the server shows an error.
+const withForm = ['/', '/contact', '/enquiry', '/products/[slug]', '/services/[slug]', '/research/[slug]'];
+const contact = withForm.includes(Astro.routePattern) ? '#contact' : localPath(locale, '/contact');
+const links = (['products', 'services', 'research', 'trust', 'company'] as const).map((key) => ({
+  label: t.nav[key],
+  href: localPath(locale, `/${key}`),
+}));
+const path = Astro.url.pathname.replace(/\/$/, '');
+/** "page" on the section's own page, "true" on the pages below it. */
+const current = (href: string) =>
+  path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined;
+---
+
+<header class:list={['header', 'wrap', `tone-${tone}`]}>
+  <a class="wordmark" href={home}>{site.name}</a>
+  <nav class="wide" aria-label={t.mainNavigation}>
+    <ul>
+      {
+        links.map(({ label, href }) => (
+          <li>
+            <a href={href} aria-current={current(href)}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <LanguageSwitch locale={locale} />
+    <Button class="compact" href={contact}>{t.talkToEngineer}</Button>
+  </nav>
+  <button class="toggle" type="button" command="show-modal" commandfor="menu" aria-haspopup="dialog">
+    {t.menu}
+  </button>
+</header>
+
+<dialog id="menu" class="menu wrap tone-night" aria-label={t.menu}>
+  <div class="menu-top">
+    <span class="wordmark">{site.name}</span>
+    <button class="toggle" type="button" command="close" commandfor="menu">{t.close}</button>
+  </div>
+  <nav aria-label={t.mainNavigation}>
+    <p>{t.goTo}</p>
+    <ul class="menu-links">
+      {
+        links.map(({ label, href }) => (
+          <li>
+            <a href={href} aria-current={current(href)}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <LanguageSwitch locale={locale}>
+    <p class="menu-language">{t.language}</p>
+  </LanguageSwitch>
+  <Button class="menu-contact" href={contact}>{t.talkToEngineer}</Button>
+</dialog>
+
+<script>
+  // The browser opens and closes the dialog, holds focus inside it and handles
+  // Escape. This covers older browsers without command buttons, and in-page links.
+  const menu = document.querySelector<HTMLDialogElement>('#menu');
+  if (menu) {
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelector('[command="show-modal"]')?.addEventListener('click', () => menu.showModal());
+      menu.querySelector('[command="close"]')?.addEventListener('click', () => menu.close());
+    }
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) menu.close();
+    });
+    // Rotating a tablet can reveal the full navigation behind an open menu.
+    matchMedia('(min-width: 68.75em)').addEventListener('change', () => menu.close());
+  }
+</script>
+
+<style>
+  .header,
+  .menu-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    min-height: 5.4375rem;
+    padding-block: 0.75rem;
+  }
+  .wordmark {
+    font-size: 1.25rem;
+    font-weight: var(--weight-strong);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .wide,
+  .wide ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 2.25rem;
+  }
+  .wide {
+    display: none;
+    font-size: var(--size-small);
+  }
+  .wide a:not(.button) {
+    display: inline-block;
+    padding-block: 0.25rem;
+    text-decoration: none;
+  }
+  .wide a:not(.button):hover,
+  a[aria-current]:not(.button) {
+    text-decoration: underline;
+  }
+  .wide :global(.compact) {
+    padding: 0.7rem 1.1rem;
+  }
+  .toggle {
+    margin-right: -0.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+  }
+  .toggle:hover {
+    text-decoration: underline;
+  }
+
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding-block: 0 2rem;
+    border: 0;
+    overflow-y: auto;
+  }
+  .menu-links {
+    margin-bottom: 1.75rem;
+  }
+  .menu-links a {
+    display: block;
+    padding-block: 0.95rem;
+    border-bottom: var(--rule) solid var(--far);
+    font-size: 1.875rem;
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .menu-links a:hover {
+    text-decoration: underline;
+  }
+  .menu :global(.menu-contact) {
+    width: 100%;
+    margin-top: 1.75rem;
+  }
+
+  /* Without the script a fragment link would leave the dialog over the form. */
+  @media (min-width: 68.75em), (scripting: none) {
+    .wide {
+      display: flex;
+    }
+    .header .toggle {
+      display: none;
+    }
+  }
+</style>

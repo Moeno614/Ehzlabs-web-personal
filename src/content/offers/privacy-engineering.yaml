@@ -1,0 +1,18 @@
+# Sample offer from the mockup. Replace with the real service.
+slug: privacy-engineering
+name: Privacy engineering
+shortName: Privacy
+type: service
+capabilities: [privacy]
+summary: We reduce the personal data your systems need.
+doesNot: ["[What this service does not do]"]
+order: 3
+reviewedOn: "[Date]"
+reviewedBy: "[Reviewer]"
+length: "[weeks]"
+team: "[roles]"
+steps:
+  frame: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  prove: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  build: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  handOver: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }

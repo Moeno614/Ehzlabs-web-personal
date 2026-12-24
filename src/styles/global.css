@@ -1,0 +1,178 @@
+@import '@fontsource-variable/geologica/wght.css';
+@import './tokens.css';
+
+/* Arial, resized to Geologica's width so the page does not jump when the font arrives. */
+@font-face {
+  font-family: 'Geologica fallback';
+  src: local('Arial');
+  font-weight: 100 499;
+  size-adjust: 107.6%;
+}
+@font-face {
+  font-family: 'Geologica fallback';
+  src: local('Arial Bold');
+  font-weight: 500 900;
+  size-adjust: 103%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Keeps a focused field and its ring clear of the window edge. */
+  scroll-padding-block: 1.5rem;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--size-body);
+  font-weight: var(--weight-body);
+  line-height: 1.55;
+  /* Long German or Russian words break rather than push the page wider. */
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.04;
+}
+
+h2 {
+  font-size: var(--size-h2);
+}
+
+p {
+  max-width: 34rem;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+}
+
+/* A surface sets its colours once. Parts inside read them, so a button or a
+   focus ring is legible wherever it lands. */
+body,
+.tone-weld,
+.tone-haze,
+.tone-white {
+  --surface: var(--white);
+  --ink: var(--night);
+  --button: var(--night);
+  --button-ink: var(--white);
+  background: var(--surface);
+  color: var(--ink);
+}
+.tone-weld {
+  --surface: var(--weld);
+}
+.tone-haze {
+  --surface: var(--haze);
+}
+.tone-night,
+.tone-dusk,
+.tone-far {
+  --surface: var(--night);
+  --ink: var(--white);
+  --button: var(--weld);
+  --button-ink: var(--night);
+  background: var(--surface);
+  color: var(--ink);
+  /* Light text on dark looks heavier than it is. */
+  -webkit-font-smoothing: antialiased;
+}
+.tone-dusk {
+  --surface: var(--dusk);
+}
+.tone-far {
+  --surface: var(--far);
+}
+
+/* Page margins. Backgrounds run full width; content stops at 1248px. */
+.wrap {
+  padding-inline: max(var(--margin), (100% - var(--page)) / 2);
+}
+.section {
+  padding-block: var(--section);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink, var(--night));
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Side by side sections with smaller headings, used on offer and project pages. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem 4rem;
+}
+.columns h2,
+.prose h2 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+@media (min-width: 60em) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .columns.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Reading pages: one column of text under small headings. */
+.prose {
+  display: grid;
+  gap: 2.75rem;
+}
+.prose > section {
+  max-width: 40rem;
+  scroll-margin-top: 1.5rem;
+}
+.prose p {
+  max-width: none;
+}
+.prose p + p,
+.prose p + ul {
+  margin-top: 0.9rem;
+}

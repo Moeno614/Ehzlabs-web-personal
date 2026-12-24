@@ -1,0 +1,82 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import RuledList from '../../components/RuledList.astro';
+import { getCopy, localPath } from '../../i18n/index.ts';
+import { defaultLocale as locale } from '../../i18n/locales.ts';
+import Base from '../../layouts/Base.astro';
+import { getOffers, getProjects } from '../../lib/content.ts';
+
+const { pages } = getCopy(locale);
+const t = pages.research;
+const topics = await getOffers('research');
+const projects = await getProjects();
+---
+
+<Base title={t.title} description={t.lead} locale={locale} tone="far">
+  <PageHeader title={t.title} lead={t.lead} locale={locale} tone="far" />
+  <div class="topics wrap tone-white">
+    {topics.length === 0 && <p class="empty">{t.empty}</p>}
+    {
+      topics.map((topic) => {
+        const own = projects.filter((project) => project.offer === topic.slug);
+        return (
+          <section id={topic.slug} class="columns">
+            <div>
+              <h2>{topic.name}</h2>
+              <p>{topic.summary}</p>
+              <h3>{t.doesNot}</h3>
+              <RuledList items={topic.doesNot} />
+            </div>
+            <div>
+              <h3 class="first">{t.questions}</h3>
+              {own.length === 0 ? (
+                <p>{t.noProjects}</p>
+              ) : (
+                <ul>
+                  {own.map((project) => (
+                    <li>
+                      <a href={localPath(locale, `/research/${project.slug}`)}>{project.question}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
+</Base>
+
+<style>
+  .topics {
+    padding-block: 0 2rem;
+  }
+  .empty {
+    padding-block: 3rem;
+  }
+  section {
+    padding-block: 3rem;
+  }
+  section + section {
+    border-top: var(--rule) solid var(--slate);
+  }
+  h3 {
+    margin: 1.75rem 0 0.25rem;
+    font-size: 1.125rem;
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
+  .first {
+    margin-top: 0.4rem;
+  }
+  li {
+    padding-block: 0.5rem;
+  }
+  a {
+    font-size: var(--size-row);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+</style>

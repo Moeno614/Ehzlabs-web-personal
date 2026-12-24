@@ -1,0 +1,54 @@
+---
+import { getCopy } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.ts';
+import type { Rejection } from './enquiry-notice.ts';
+import EnquiryForm from './EnquiryForm.astro';
+import FactsPanel from './FactsPanel.astro';
+import PageHeader from './PageHeader.astro';
+
+/** The contact page. /enquiry shows it again, with the outcome, when a message was not accepted. */
+interface Props {
+  locale: Locale;
+  outcome?: Rejection;
+  about?: string;
+  question?: string;
+  send?: string;
+}
+const { locale, outcome, about, question, send } = Astro.props;
+const { home, pages } = getCopy(locale);
+const t = pages.contact;
+const intro = home.contactIntro(site.responseTime);
+const ways = [
+  { label: t.email, value: site.contactEmail },
+  { label: t.security, value: site.securityEmail },
+  { label: t.location, value: site.locations },
+];
+---
+
+<Base title={outcome ? t.errorTitle : t.title} description={intro} locale={locale} noindex={outcome !== undefined}>
+  <PageHeader title={outcome ? t.errorTitle : home.contactHeading} lead={intro} locale={locale} />
+  <div class="contact wrap columns">
+    <section id="contact">
+      <h2 id="form-heading" class="visually-hidden">{t.title}</h2>
+      <EnquiryForm
+        locale={locale}
+        labelledby="form-heading"
+        {...outcome ? { outcome } : {}}
+        {...about ? { about } : {}}
+        {...question ? { question } : {}}
+        {...send ? { send } : {}}
+      />
+    </section>
+    <div>
+      <FactsPanel heading={t.otherWays} facts={ways} />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .contact {
+    padding-bottom: var(--section);
+  }
+</style>

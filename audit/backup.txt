@@ -1,0 +1,9 @@
+backup exit 0
+-rw-------@ backups/enquiries.Dd2ruyEO/enquiries-2026-12-23.expires-2027-01-23.jsonl.tar.age
+-rw-------@ backups/enquiries.Dd2ruyEO/enquiries-2026-12-24.expires-2027-01-24.jsonl.tar.age
+-rw-------@ backups/enquiries.Dd2ruyEO/enquiries-2026-12-22.expires-2027-01-22.jsonl.tar.age
+
+{"email":"t@example.com","message":"day 23"}
+{"email":"t@example.com","message":"day 22"}
+{"email":"t@example.com","message":"day 24"}
+0

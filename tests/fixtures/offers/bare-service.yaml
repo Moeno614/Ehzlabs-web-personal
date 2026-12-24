@@ -1,0 +1,13 @@
+slug: bare-service
+name: Donaudampfschifffahrtsgesellschaftsprüfung
+type: service
+capabilities: [security]
+summary: Test service without any optional fact.
+doesNot: [Another thing]
+steps:
+  frame: { text: A, deliverable: a }
+  prove: { text: B, deliverable: b }
+  build: { text: C, deliverable: c }
+  handOver: { text: D, deliverable: d }
+reviewedOn: 2026-12-24
+reviewedBy: Test reviewer

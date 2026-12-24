@@ -1,0 +1,11 @@
+slug: fourth
+name: Fourth product
+type: product
+
+capabilities: [ai]
+summary: Test product.
+does: [One thing]
+doesNot: [Another thing]
+order: 4
+reviewedOn: 2026-12-24
+reviewedBy: Test reviewer

@@ -1,0 +1,8 @@
+slug: topic-with
+name: Test topic-with project
+type: research
+capabilities: [privacy]
+summary: Test topic.
+doesNot: [Another thing]
+reviewedOn: 2026-12-24
+reviewedBy: Test reviewer

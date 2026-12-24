@@ -1,0 +1,16 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import { getCopy, localPath } from '../../i18n/index.ts';
+import { defaultLocale as locale } from '../../i18n/locales.ts';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.ts';
+
+const t = getCopy(locale).pages.contact;
+const text = t.sentText(site.responseTime);
+---
+
+<Base title={t.sentTitle} description={text} locale={locale} noindex>
+  <PageHeader title={t.sentTitle} lead={text} locale={locale}>
+    <a href={localPath(locale, '/')}>{t.sentLink}</a>
+  </PageHeader>
+</Base>

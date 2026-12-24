@@ -1,0 +1,30 @@
+---
+import EnquirySection from '../components/EnquirySection.astro';
+import Horizon from '../components/home/Horizon.astro';
+import Pieces from '../components/home/Pieces.astro';
+import ResearchTable from '../components/home/ResearchTable.astro';
+import SamplePassport from '../components/home/SamplePassport.astro';
+import Tasks from '../components/home/Tasks.astro';
+import { getCopy } from '../i18n/index.ts';
+import { defaultLocale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.ts';
+
+const locale = defaultLocale;
+const { home } = getCopy(locale);
+const organization = {
+  '@type': 'Organization',
+  name: site.name,
+  url: Astro.site?.href,
+  description: home.description,
+};
+---
+
+<Base title={home.title} description={home.description} locale={locale} tone="weld" structuredData={[organization]}>
+  <Horizon locale={locale} />
+  <Tasks locale={locale} />
+  <SamplePassport locale={locale} />
+  <Pieces locale={locale} />
+  <ResearchTable locale={locale} />
+  <EnquirySection locale={locale} heading={home.contactHeading} intro={home.contactIntro(site.responseTime)} />
+</Base>

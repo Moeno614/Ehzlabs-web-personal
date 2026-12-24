@@ -1,0 +1,18 @@
+---
+/** Headed paragraphs for reading pages. */
+interface Props {
+  sections: { heading: string; text: string[] }[];
+}
+const { sections } = Astro.props;
+---
+
+{
+  sections.map(({ heading, text }) => (
+    <section>
+      <h2>{heading}</h2>
+      {text.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </section>
+  ))
+}

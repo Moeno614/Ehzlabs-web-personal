@@ -1,0 +1,11 @@
+slug: eu
+offer: topic-with
+question: Is this an EU-funded test?
+method: Test method.
+dates: { start: 2026-01-01, end: 2027-12-31 }
+partners: [{ name: Test partner, country: France }]
+funder: Test programme
+grantNumber: "000000000"
+euFunding: { statement: co-funded, disclaimer: Test disclaimer from the grant agreement. }
+outputs: [{ title: Test paper, date: 2026-06-01, access: open, url: "https://example.com/paper" }]
+didNotWork: [The first attempt]

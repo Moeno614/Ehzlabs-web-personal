@@ -1,0 +1,100 @@
+---
+import { getCopy, localPath } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import type { Tone } from '../lib/rules.ts';
+
+/** The coloured top of a page. Slots: default for buttons, "aside" for facts beside the title. */
+interface Props {
+  title: string;
+  locale: Locale;
+  tone?: Tone;
+  lead?: string;
+  /** States what kind of offer this is, in words that repeat the colour. */
+  kind?: string;
+  /** The section above this page. */
+  parent?: { name: string; path: string };
+}
+const { title, locale, tone = 'white', lead, kind, parent } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class:list={['page-header', 'wrap', `tone-${tone}`, { split: hasAside }]}>
+  <div>
+    {
+      parent && (
+        <nav aria-label={getCopy(locale).pages.breadcrumb}>
+          <ol>
+            <li>
+              <a href={localPath(locale, parent.path)}>{parent.name}</a>
+            </li>
+            <li aria-current="page">{title}</li>
+          </ol>
+        </nav>
+      )
+    }
+    {kind && <p class="kind">{kind}</p>}
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    {Astro.slots.has('default') && <div class="actions"><slot /></div>}
+  </div>
+  {hasAside && <div class="aside"><slot name="aside" /></div>}
+</section>
+
+<style>
+  .page-header {
+    display: grid;
+    gap: 2rem 4rem;
+    padding-block: 1.5rem clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  .page-header > div {
+    min-width: 0;
+  }
+  nav {
+    margin-bottom: 1.75rem;
+    font-size: var(--size-small);
+  }
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  li + li::before {
+    content: '/' / '';
+    padding-inline: 0.6rem;
+  }
+  li a {
+    display: inline-block;
+  }
+  .kind {
+    margin-bottom: 0.75rem;
+  }
+  .tone-night .kind,
+  .tone-dusk .kind {
+    color: var(--weld);
+  }
+  h1 {
+    max-width: 15em;
+    text-wrap: balance;
+    font-size: clamp(2.25rem, 1.75rem + 2.6vw, 4.5rem);
+  }
+  .lead {
+    max-width: 38rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  @media (min-width: 60em) {
+    .page-header {
+      padding-top: 2.5rem;
+    }
+    .split {
+      /* Leave room for both fact columns and the border when the title has space. */
+      grid-template-columns: minmax(0, 1.4fr) minmax(min(25.25rem, 45%), 1fr);
+      align-items: end;
+    }
+  }
+</style>

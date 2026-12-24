@@ -1,0 +1,78 @@
+---
+import Button from '../components/Button.astro';
+import FactsPanel from '../components/FactsPanel.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { getCopy, localPath } from '../i18n/index.ts';
+import { defaultLocale as locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { toneOf, type Tone } from '../lib/rules.ts';
+import { site } from '../site.ts';
+
+const { footer, pages } = getCopy(locale);
+const t = pages.company;
+const facts = [
+  { label: t.facts.legalName, value: site.legalName },
+  { label: t.facts.founded, value: site.founded },
+  { label: t.facts.team, value: site.teamSize },
+  { label: t.facts.locations, value: site.locations },
+];
+const toneFor = (type: string): Tone => toneOf[type as keyof typeof toneOf];
+---
+
+<Base title={t.title} description={t.lead} locale={locale}>
+  <PageHeader title={t.title} lead={t.lead} locale={locale}>
+    <Button href={localPath(locale, '/portfolio')}>{footer.portfolio}</Button>
+    <FactsPanel slot="aside" heading={t.facts.heading} facts={facts} />
+  </PageHeader>
+  <div class="section wrap tone-haze prose">
+    <section>
+      <h2>{t.purpose}</h2>
+      <p>{t.purposeText}</p>
+    </section>
+    <section>
+      <h2>{t.labels}</h2>
+      <p>{t.labelsIntro}</p>
+      <dl>
+        {
+          t.labelItems.map(({ type, name, text }) => (
+            <div>
+              <dt class={`tone-${toneFor(type)}`}>{name}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
+  <div class="section wrap tone-white prose">
+    <section id="careers">
+      <h2>{t.careers}</h2>
+      <p>{t.careersText}</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  dl {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    align-items: start;
+  }
+  dt {
+    width: 8rem;
+    max-width: 100%;
+    padding: 0.4rem 0.8rem;
+    font-weight: var(--weight-strong);
+  }
+  dd {
+    flex: 1 1 14rem;
+    min-width: 0;
+    padding-top: 0.4rem;
+  }
+</style>

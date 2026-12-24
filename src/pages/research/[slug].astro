@@ -1,0 +1,146 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import Button from '../../components/Button.astro';
+import EnquirySection from '../../components/EnquirySection.astro';
+import EuFunding from '../../components/EuFunding.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import RuledList from '../../components/RuledList.astro';
+import { getCopy, localPath } from '../../i18n/index.ts';
+import { defaultLocale as locale } from '../../i18n/locales.ts';
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/content.ts';
+import { formatDate } from '../../lib/format.ts';
+import { breadcrumbs } from '../../lib/structured-data.ts';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { project } = Astro.props;
+const { pages } = getCopy(locale);
+const t = pages.project;
+const kind = t.kind(formatDate(project.dates.start, locale), formatDate(project.dates.end, locale));
+const structuredData = Astro.site && [
+  breadcrumbs(Astro.site, [
+    { name: pages.research.title, path: localPath(locale, '/research') },
+    { name: project.question, path: localPath(locale, `/research/${project.slug}`) },
+  ]),
+];
+---
+
+<Base
+  title={project.question}
+  description={`${kind}. ${pages.research.lead}`}
+  locale={locale}
+  tone="far"
+  structuredData={structuredData ?? []}
+>
+  <PageHeader
+    title={project.question}
+    kind={kind}
+    parent={{ name: pages.research.title, path: '/research' }}
+    locale={locale}
+    tone="far"
+  >
+    <Button href="#contact">{t.join}</Button>
+  </PageHeader>
+  <div class="section wrap tone-white columns project">
+    <div class="main">
+      <section>
+        <h2>{t.method}</h2>
+        <p>{project.method}</p>
+      </section>
+      <section>
+        <h2 id="outputs-heading">{t.outputs}</h2>
+        {
+          project.outputs.length === 0 ? (
+            <p>{t.outputsEmpty}</p>
+          ) : (
+            <table aria-labelledby="outputs-heading">
+              <thead>
+                <tr>
+                  <th scope="col">{t.columns.date}</th>
+                  <th scope="col">{t.columns.output}</th>
+                  <th scope="col">{t.columns.access}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {project.outputs.map((output) => (
+                  <tr>
+                    <td>{output.date && formatDate(output.date, locale)}</td>
+                    <td>{output.url ? <a href={output.url}>{output.title}</a> : output.title}</td>
+                    <td>{output.access ? t.access[output.access] : t.accessMissing}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
+        }
+      </section>
+      <section>
+        <h2>{t.didNotWork}</h2>
+        {
+          project.didNotWork.length === 0 ? (
+            <p>{t.didNotWorkEmpty}</p>
+          ) : (
+            <RuledList items={project.didNotWork} />
+          )
+        }
+      </section>
+    </div>
+    <div class="side">
+      <section>
+        <h2>{t.partners}</h2>
+        <ul>
+          {project.partners.map(({ name, country, role }) => <li>{[name, country, role].filter(Boolean).join(', ')}</li>)}
+        </ul>
+      </section>
+      <section>
+        <h2>{t.funding}</h2>
+        {project.euFunding && <EuFunding funding={project.euFunding} locale={locale} />}
+        {project.funder && <p>{project.funder}</p>}
+        {project.grantNumber && <p>{t.grant}: {project.grantNumber}</p>}
+        {project.fundingNote && <p>{project.fundingNote}</p>}
+        {project.noOutsideFunding && <p>{t.noFunding}</p>}
+        {!project.noOutsideFunding && !project.funder && !project.fundingNote && <p>{t.fundingMissing}</p>}
+      </section>
+    </div>
+  </div>
+  <EnquirySection locale={locale} tone="haze" heading={t.partnerHeading} intro={t.partnerIntro} question={t.partnerQuestion} about={project.offer} />
+</Base>
+
+<style>
+  .main,
+  .side {
+    display: grid;
+    align-content: start;
+    gap: 2.5rem;
+  }
+  p {
+    max-width: 40rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--size-small);
+    text-align: left;
+  }
+  td a {
+    display: inline-block;
+  }
+  th,
+  td {
+    padding: 0.8rem 1rem 0.8rem 0;
+    border-bottom: var(--rule) solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    border-bottom-color: var(--slate);
+    font-weight: var(--weight-strong);
+  }
+  @media (min-width: 60em) {
+    .project {
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,18 @@
+
+> eurasian-horizon-website@0.1.0 check
+> astro check
+
+18:31:32 [@astrojs/node] Enabling sessions with filesystem storage
+18:31:32 [content] Syncing content
+18:31:32 [content] Astro config changed
+18:31:32 [content] Clearing content store
+18:31:32 [WARN] [glob-loader] No files found matching "*.yaml" in directory "src/content/proofs"
+18:31:32 [WARN] [glob-loader] No files found matching "*.md" in directory "src/content/insights"
+18:31:32 [content] Synced content
+18:31:32 [types] Generated 222ms
+18:31:32 [check] Getting diagnostics for Astro files in ....
+Result (95 files): 
+- 0 errors
+- 0 warnings
+- 0 hints
+

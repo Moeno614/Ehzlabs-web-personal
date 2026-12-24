@@ -1,0 +1,28 @@
+# Caddy gets the HTTPS certificate, sends visitors from http to https, and by
+# default passes on the real host, protocol and visitor address. It overwrites any
+# address a visitor makes up. There is no access log, as the privacy page needs one
+# described before it is switched on.
+{
+	admin off
+	# The proxy test uses a local CA. Empty in production.
+	{$CADDY_LOCAL_CERTS}
+}
+
+{$SITE_HOST} {
+	encode zstd gzip
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy site:8080 {
+		# Caddy replaces X-Forwarded-For, Host and Proto. Drop the other hints.
+		header_up -Forwarded
+		header_up -X-Forwarded-Port
+	}
+	header -Server
+	header -Via
+}
+
+www.{$SITE_HOST} {
+	redir https://{$SITE_HOST}{uri} permanent
+	header -Server
+}

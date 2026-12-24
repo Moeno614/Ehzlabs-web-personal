@@ -1,0 +1,15 @@
+# Sample project from the mockup. Replace with the real project.
+slug: trace-answers
+offer: verifiable-ai
+question: Can a model’s answer be traced to the record it came from?
+dates: { start: "[start]", end: "[end]" }
+partners:
+  - { name: "[Coordinator]" }
+  - { name: "[Partner]", country: "[country]" }
+  - { name: Eurasian Horizon, role: "[role]" }
+funder: "[Internal]"
+outputs:
+  - { date: "[Date]", title: "[Prototype]" }
+order: 2
+method: "[Two or three plain sentences: the problem, the method, and what would count as a useful answer.]"
+didNotWork: ["[What did not work, or what is still open]"]

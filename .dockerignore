@@ -1,0 +1,13 @@
+*
+!astro.config.ts
+!package.json
+!package-lock.json
+!tsconfig.json
+!public
+!scripts
+!server
+!src
+dist-passport/
+**/enquiries*.tar*
+**/enquiries*.jsonl*
+**/*.expires-*.jsonl*

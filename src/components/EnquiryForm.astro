@@ -1,0 +1,81 @@
+---
+import { getCopy, localPath } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import { limits, trapField } from '../lib/enquiries.ts';
+import { retention, retentionDays, site } from '../site.ts';
+import Button from './Button.astro';
+import { enquiryNotice, type Rejection } from './enquiry-notice.ts';
+import FormField from './FormField.astro';
+
+/** The one form on the site. It posts to /enquiry, which shows it again if something is wrong. */
+interface Props {
+  locale: Locale;
+  /** Id of the heading that names the form. */
+  labelledby: string;
+  question?: string;
+  send?: string;
+  /** Slug of the offer the visitor is writing about. */
+  about?: string;
+  /** The rejected attempt, when the form is shown again. */
+  outcome?: Rejection;
+}
+const { locale, labelledby, question, send, about, outcome } = Astro.props;
+const { home, pages } = getCopy(locale);
+const t = pages.form;
+const connected = retentionDays !== null;
+const problems = outcome?.status === 422 ? outcome.problems : {};
+const notice = outcome && enquiryNotice(outcome, locale, site.contactEmail);
+---
+
+<form method="post" action={localPath(locale, '/enquiry')} aria-labelledby={labelledby}>
+  {notice && <p class="notice" role="alert">{notice}</p>}
+  <FormField
+    id="email"
+    type="text"
+    label={home.contactEmail}
+    autocomplete="email"
+    maxlength={limits.email}
+    value={outcome?.values.email ?? ''}
+    error={problems.email && t.problems.email[problems.email]}
+    autofocus={problems.email !== undefined}
+  />
+  <FormField
+    id="message"
+    type="multiline"
+    label={question ?? home.contactQuestion}
+    maxlength={limits.message}
+    value={outcome?.values.message ?? ''}
+    error={problems.message && t.problems.message[problems.message]}
+    autofocus={problems.email === undefined && problems.message !== undefined}
+  />
+  <div class="trap" aria-hidden="true">
+    <label for={trapField}>{t.trap}</label>
+    <input id={trapField} name={trapField} type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  {about && <input type="hidden" name="about" value={about} />}
+  <p class="note">{home.contactRetention(retention)}</p>
+  <div>
+    <Button type="submit" disabled={!connected}>{send ?? home.contactSend}</Button>
+  </div>
+  {!connected && <p class="note">{home.contactNotConnected}</p>}
+</form>
+
+<style>
+  form {
+    display: grid;
+    align-content: start;
+    gap: 1.4rem;
+  }
+  .notice {
+    padding: 0.9rem 1.1rem;
+    border: var(--rule) solid var(--madder);
+    color: var(--madder);
+    font-weight: var(--weight-medium);
+  }
+  .note {
+    font-size: var(--size-small);
+  }
+  .trap {
+    display: none;
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+import ContactPage from '../components/ContactPage.astro';
+import { getCopy, localPath } from '../i18n/index.ts';
+import { defaultLocale as locale } from '../i18n/locales.ts';
+import { getOffers } from '../lib/content.ts';
+import { rateWindowMinutes, receive } from '../lib/enquiries.ts';
+import { canBuy } from '../lib/rules.ts';
+import { allow, store } from '../lib/enquiry-server.ts';
+
+// The only page that runs on the server. It works without JavaScript: a valid
+// message leads to /contact/sent, anything else shows the form again.
+export const prerender = false;
+
+if (Astro.request.method !== 'POST') return Astro.redirect(localPath(locale, '/contact'), 303);
+
+const offers = new Map((await getOffers()).map((offer) => [offer.slug, offer]));
+const copyOfRequest = Astro.request.clone();
+const outcome = await receive(Astro.request, Astro.clientAddress, {
+  store,
+  allow,
+  offerName: async (slug) => offers.get(slug)?.name,
+});
+if (outcome.status === 303) return Astro.redirect(localPath(locale, '/contact/sent'), 303);
+
+const slug = await copyOfRequest
+  .formData()
+  .then((form) => String(form.get('about') ?? ''))
+  .catch(() => '');
+const offer = offers.get(slug);
+// Ask the same question as the page the visitor came from.
+const { product, service, project } = getCopy(locale).pages;
+const wording = !offer
+  ? {}
+  : offer.type === 'research'
+    ? { question: project.partnerQuestion }
+    : offer.type === 'service'
+      ? { question: service.projectQuestion, send: service.projectSend }
+      : canBuy(offer)
+        ? { question: product.demoQuestion, send: product.demoSend }
+        : {};
+Astro.response.status = outcome.status;
+Astro.response.headers.set('Cache-Control', 'no-store');
+if (outcome.status === 429) Astro.response.headers.set('Retry-After', String(rateWindowMinutes * 60));
+---
+
+<ContactPage locale={locale} outcome={outcome} {...offer ? { about: offer.slug } : {}} {...wording} />

@@ -1,0 +1,155 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import Button from '../../components/Button.astro';
+import EnquirySection from '../../components/EnquirySection.astro';
+import FactsPanel from '../../components/FactsPanel.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import RuledList from '../../components/RuledList.astro';
+import RuleDates from '../../components/RuleDates.astro';
+import { getCopy, localPath } from '../../i18n/index.ts';
+import { defaultLocale as locale } from '../../i18n/locales.ts';
+import Base from '../../layouts/Base.astro';
+import { getOffersOf, getProofs } from '../../lib/content.ts';
+import { formatDate } from '../../lib/format.ts';
+import { offerPath, toneOf } from '../../lib/rules.ts';
+import { breadcrumbs } from '../../lib/structured-data.ts';
+import { site } from '../../site.ts';
+
+export async function getStaticPaths() {
+  return (await getOffersOf('service')).map((offer) => ({ params: { slug: offer.slug }, props: { offer } }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { offer } = Astro.props;
+const { pages } = getCopy(locale);
+const t = pages.service;
+const proofs = await getProofs(offer.slug);
+const tone = toneOf[offer.type];
+const facts = [
+  { label: t.facts.length, value: offer.length },
+  { label: t.facts.price, value: offer.priceFrom ?? pages.priceMissing },
+  { label: t.facts.team, value: offer.team },
+  { label: t.facts.reviewed, value: `${formatDate(offer.reviewedOn, locale)}, ${offer.reviewedBy}` },
+];
+const steps = (['frame', 'prove', 'build', 'handOver'] as const).map((key) => ({
+  name: t.steps[key],
+  ...offer.steps[key],
+}));
+const structuredData = Astro.site && [
+  {
+    '@type': 'Service',
+    name: offer.name,
+    description: offer.summary,
+    provider: { '@type': 'Organization', name: site.name },
+  },
+  breadcrumbs(Astro.site, [
+    { name: pages.services.title, path: localPath(locale, '/services') },
+    { name: offer.name, path: localPath(locale, offerPath(offer)) },
+  ]),
+];
+---
+
+<Base title={offer.name} description={offer.summary} locale={locale} tone={tone} structuredData={structuredData ?? []}>
+  <PageHeader
+    title={offer.name}
+    kind={t.kind}
+    lead={offer.summary}
+    parent={{ name: pages.services.title, path: '/services' }}
+    locale={locale}
+    tone={tone}
+  >
+    <Button href="#contact">{t.describe}</Button>
+    <FactsPanel slot="aside" heading={t.facts.heading} facts={facts} />
+  </PageHeader>
+
+  <section class="section wrap tone-white" aria-labelledby="steps-heading">
+    <h2 id="steps-heading">{t.stepsHeading}</h2>
+    <ol class="steps">
+      {
+        steps.map((step, i) => (
+          <li>
+            <h3>
+              {i + 1}. {step.name}
+            </h3>
+            <p>{step.text}</p>
+            <p class="get">
+              {t.youGet} {step.deliverable}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <div class="section wrap tone-white columns after">
+    <section>
+      <h2>{pages.doesNot}</h2>
+      <RuledList items={offer.doesNot} />
+    </section>
+    {
+      proofs.length > 0 && (
+        <section>
+          <h2>{pages.product.proof}</h2>
+          {proofs.map((proof) => (
+            <>
+              <p class="get">{proof.result}</p>
+              <p>
+                {proof.customer}, {formatDate(proof.date, locale)}
+              </p>
+              <p>
+                {pages.product.proofMethod}: {proof.method}
+              </p>
+            </>
+          ))}
+        </section>
+      )
+    }
+  </div>
+
+  <RuleDates offer={offer.slug} locale={locale} />
+
+  <EnquirySection
+    locale={locale}
+    about={offer.slug}
+    heading={t.projectHeading}
+    intro={t.projectIntro}
+    question={t.projectQuestion}
+    send={t.projectSend}
+  />
+</Base>
+
+<style>
+  .steps {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2.25rem;
+  }
+  .steps li {
+    padding-top: 1rem;
+    border-top: 3px solid var(--night);
+  }
+  h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+  }
+  .steps p {
+    font-size: var(--size-small);
+  }
+  .get {
+    margin-top: 0.6rem;
+    font-weight: var(--weight-strong);
+  }
+  .after {
+    padding-top: 0;
+  }
+  @media (min-width: 40em) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 60em) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import { getCopy, localPath } from '../i18n/index.ts';
+import { defaultLocale as locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+
+const copy = getCopy(locale);
+const t = copy.pages.notFound;
+const links = [
+  [copy.nav.products, '/products'],
+  [copy.nav.services, '/services'],
+  [copy.nav.research, '/research'],
+  [copy.footer.portfolio, '/portfolio'],
+  [copy.pages.contact.title, '/contact'],
+] as const;
+---
+
+<Base title={t.title} description={t.lead} locale={locale} noindex>
+  <PageHeader title={t.title} lead={t.lead} locale={locale} />
+  <nav class="wrap" aria-labelledby="links-heading">
+    <h2 id="links-heading">{t.links}</h2>
+    <ul>
+      {links.map(([label, path]) => <li><a href={localPath(locale, path)}>{label}</a></li>)}
+    </ul>
+  </nav>
+</Base>
+
+<style>
+  nav {
+    padding-bottom: var(--section);
+  }
+  h2 {
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    letter-spacing: 0;
+  }
+  a {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+</style>

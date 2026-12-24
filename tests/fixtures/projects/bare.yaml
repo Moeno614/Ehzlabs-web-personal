@@ -1,0 +1,9 @@
+slug: bare
+offer: topic-with
+question: What shows when almost everything is missing?
+method: Test method.
+dates: { start: 2026-01-01, end: 2027-12-31 }
+partners: []
+outputs: []
+didNotWork: []
+noOutsideFunding: true

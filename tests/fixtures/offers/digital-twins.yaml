@@ -1,0 +1,11 @@
+slug: digital-twins
+name: Twin test product
+type: product
+
+capabilities: [digital-twin]
+summary: Test product.
+does: [One thing]
+doesNot: [Another thing]
+order: 2
+reviewedOn: 2026-12-24
+reviewedBy: Test reviewer

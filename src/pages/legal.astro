@@ -1,0 +1,28 @@
+---
+import FactsPanel from '../components/FactsPanel.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TextSections from '../components/TextSections.astro';
+import { getCopy } from '../i18n/index.ts';
+import { defaultLocale as locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.ts';
+
+const { pages } = getCopy(locale);
+const t = pages.legal;
+const facts = [
+  { label: t.items.legalName, value: site.legalName },
+  { label: t.items.address, value: site.address },
+  { label: t.items.representative, value: site.representative },
+  { label: t.items.registration, value: site.registrationNumber },
+  { label: t.items.email, value: site.contactEmail },
+];
+---
+
+<Base title={t.title} description={t.lead} locale={locale}>
+  <PageHeader title={t.title} lead={t.lead} kind={pages.needsLegalReview} locale={locale}>
+    <FactsPanel slot="aside" heading={t.title} facts={facts} />
+  </PageHeader>
+  <div class="section wrap tone-haze prose">
+    <TextSections sections={t.sections.map(({ heading, text }) => ({ heading, text: [text] }))} />
+  </div>
+</Base>

@@ -1,0 +1,18 @@
+# Sample offer from the mockup. Replace with the real service.
+slug: security-review
+name: Security review
+shortName: Security
+type: service
+capabilities: [security]
+summary: We test your systems and help you fix what we find.
+doesNot: ["[What this service does not do]"]
+order: 2
+reviewedOn: "[Date]"
+reviewedBy: "[Reviewer]"
+length: "[weeks]"
+team: "[roles]"
+steps:
+  frame: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  prove: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  build: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  handOver: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }

@@ -1,0 +1,250 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ReadinessMarker from '../../components/ReadinessMarker.astro';
+import { capabilities, type Capability, type Readiness } from '../../content/schemas.ts';
+import { getCopy, localPath } from '../../i18n/index.ts';
+import { defaultLocale as locale } from '../../i18n/locales.ts';
+import Base from '../../layouts/Base.astro';
+import { getOffers } from '../../lib/content.ts';
+import { offerPath } from '../../lib/rules.ts';
+
+// Every combination of filters is a page of its own: /portfolio/available/dpp.
+// The links work without JavaScript, and an address can be saved or shared.
+export const getStaticPaths = (async () => {
+  const used = new Set((await getOffers()).map((offer) => offer.readiness));
+  const readinessValues = (['available', 'planned', 'built-with-you', 'in-research'] as const).filter(
+    (value) => value !== 'planned' || used.has(value),
+  );
+  return [undefined, ...readinessValues].flatMap((readiness) =>
+    [undefined, ...capabilities].map((capability) => ({
+      params: { filter: [readiness, capability].filter(Boolean).join('/') || undefined },
+      props: { readiness, capability, readinessValues },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  readiness: Readiness | undefined;
+  capability: Capability | undefined;
+  readinessValues: Readiness[];
+}
+const { readiness, capability, readinessValues } = Astro.props;
+const copy = getCopy(locale);
+const { pages } = copy;
+const t = pages.portfolio;
+const offers = (await getOffers()).filter(
+  (offer) =>
+    (!readiness || offer.readiness === readiness) && (!capability || offer.capabilities.includes(capability)),
+);
+const address = (r?: Readiness, c?: Capability) =>
+  localPath(locale, ['/portfolio', r, c].filter(Boolean).join('/'));
+const readinessLinks = [
+  { label: t.all, href: address(undefined, capability), current: !readiness },
+  ...readinessValues.map((value) => ({
+    label: copy.readiness[value],
+    href: address(value, capability),
+    current: value === readiness,
+  })),
+];
+const capabilityLinks = [
+  { label: t.any, href: address(readiness), current: !capability },
+  ...capabilities.map((value) => ({
+    label: pages.capabilities[value],
+    href: address(readiness, value),
+    current: value === capability,
+  })),
+];
+const chosen = [readiness && copy.readiness[readiness], capability && pages.capabilities[capability]].filter(Boolean);
+const title = chosen.length > 0 ? `${t.title}: ${chosen.join(', ')}` : t.title;
+---
+
+<Base title={title} description={t.lead} locale={locale} canonicalPath={address()}>
+  <PageHeader title={t.title} lead={t.lead} locale={locale} />
+  <div class="portfolio wrap">
+    <nav aria-label={t.readiness}>
+      <ul class="readiness">
+        {
+          readinessLinks.map(({ label, href, current }) => (
+            <li>
+              <a href={href} aria-current={current ? 'true' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <nav aria-label={t.capability} class="capability">
+      <span aria-hidden="true">{t.capability}:</span>
+      <ul>
+        {
+          capabilityLinks.map(({ label, href, current }) => (
+            <li>
+              <a href={href} aria-current={current ? 'true' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="count">
+      {t.count(offers.length)}
+      {(readiness || capability) && <a href={address()}>{t.reset}</a>}
+    </p>
+    {
+      offers.length === 0 ? (
+        <p>{t.none}</p>
+      ) : (
+        <table role="table" aria-label={title}>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">{t.columns.name}</th>
+              <th role="columnheader" scope="col">{t.columns.summary}</th>
+              <th role="columnheader" scope="col">{t.columns.capability}</th>
+              <th role="columnheader" scope="col">{t.columns.readiness}</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {offers.map((offer) => (
+              <tr role="row">
+                <td role="cell" class="name">
+                  <a href={localPath(locale, offerPath(offer))}>{offer.name}</a>
+                </td>
+                <td role="cell">{offer.summary}</td>
+                <td role="cell">{offer.capabilities.map((value) => pages.capabilities[value]).join(', ')}</td>
+                <td role="cell">
+                  <ReadinessMarker offer={offer} locale={locale} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .portfolio {
+    padding-bottom: var(--section);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .readiness a {
+    display: block;
+    padding: 0.6rem 1.1rem;
+    border: var(--rule) solid var(--night);
+    border-radius: var(--radius);
+    font-size: var(--size-small);
+    font-weight: var(--weight-strong);
+    text-decoration: none;
+  }
+  .readiness a:hover {
+    text-decoration: underline;
+  }
+  .readiness a[aria-current] {
+    background: var(--night);
+    color: var(--white);
+  }
+  .capability {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 1.25rem;
+    font-size: var(--size-small);
+  }
+  .capability ul {
+    gap: 0.25rem 1.25rem;
+  }
+  .capability a {
+    display: inline-block;
+    min-width: 24px;
+  }
+  .capability a[aria-current] {
+    font-weight: var(--weight-strong);
+    text-decoration: none;
+  }
+  .count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-block: 2rem 0.75rem;
+    font-size: var(--size-small);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--size-small);
+    line-height: 1.45;
+    text-align: left;
+  }
+  th {
+    font-weight: var(--weight-strong);
+  }
+  .name a {
+    display: inline-block;
+    font-size: 1.25rem;
+    font-weight: var(--weight-strong);
+    text-decoration-thickness: 1px;
+  }
+  .name a:hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (forced-colors: active) {
+    .readiness a[aria-current] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .readiness a[aria-current]:focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+  @media (max-width: 59.99em) {
+    table,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tr {
+      padding-block: 1.1rem;
+      border-top: var(--rule) solid var(--line);
+    }
+    td {
+      padding: 0.15rem 0;
+    }
+  }
+  @media (min-width: 60em) {
+    th,
+    td {
+      padding: 1.1rem 1.5rem 1.1rem 0;
+      border-bottom: var(--rule) solid var(--line);
+      vertical-align: baseline;
+    }
+    th {
+      border-bottom-color: var(--slate);
+    }
+    th:nth-child(1) {
+      width: 27%;
+    }
+    th:nth-child(3) {
+      width: 19%;
+    }
+    th:nth-child(4) {
+      width: 12rem;
+    }
+  }
+</style>

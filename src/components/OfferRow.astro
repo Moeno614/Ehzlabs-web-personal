@@ -1,0 +1,43 @@
+---
+import type { Offer } from '../content/schemas.ts';
+import { localPath } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import { offerPath } from '../lib/rules.ts';
+import ReadinessMarker from './ReadinessMarker.astro';
+
+/** One offer in a list: name, summary, readiness. Place inside a ul. */
+interface Props {
+  offer: Offer;
+  locale: Locale;
+}
+const { offer, locale } = Astro.props;
+---
+
+<li class="row">
+  <a href={localPath(locale, offerPath(offer))}>{offer.name}</a>
+  <p>{offer.summary}</p>
+  <ReadinessMarker offer={offer} locale={locale} />
+</li>
+
+<style>
+  .row {
+    display: grid;
+    gap: 0.4rem 2rem;
+    padding-block: 1.2rem;
+    border-bottom: var(--rule) solid var(--line);
+  }
+  a {
+    font-size: 1.25rem;
+    font-weight: var(--weight-strong);
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (min-width: 60em) {
+    .row {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) 11rem;
+      align-items: baseline;
+    }
+  }
+</style>

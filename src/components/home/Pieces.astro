@@ -1,0 +1,115 @@
+---
+import { getCopy } from '../../i18n/index.ts';
+import type { Locale } from '../../i18n/locales.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { home: t } = getCopy(locale);
+---
+
+<section class="section wrap tone-white" aria-labelledby="pieces-heading">
+  <h2 id="pieces-heading">{t.piecesHeading}</h2>
+  <p class="note">{t.piecesNote}</p>
+  <ol>
+    {
+      t.pieces.map(({ verb, field, text }) => (
+        <li>
+          <h3>{verb}</h3>
+          <p class="field">{field}</p>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  {/* Dusk, because security and privacy are services. */}
+  <div class="protect tone-dusk">
+    <h3>{t.protect.verb}</h3>
+    <p>{t.protect.text}</p>
+  </div>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: 1rem;
+  }
+  .note {
+    margin-bottom: 3.25rem;
+  }
+  h3 {
+    font-size: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  li {
+    position: relative;
+    padding: 0 0 2rem 2rem;
+    font-size: var(--size-small);
+    line-height: 1.45;
+  }
+  li p {
+    max-width: 18rem;
+    color: var(--slate);
+  }
+  li .field {
+    margin-bottom: 0.4rem;
+    font-size: var(--size-body);
+    font-weight: var(--weight-strong);
+  }
+
+  /* One line per step, running down into the bar that supports all four. */
+  li::before {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    bottom: 0;
+    left: 7px;
+    border-left: 3px solid var(--night);
+  }
+  li:not(:last-child)::before {
+    bottom: -0.6rem;
+  }
+  li::after {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 0;
+    width: 17px;
+    height: 17px;
+    border: 3px solid var(--night);
+    border-radius: 50%;
+    background: var(--weld);
+  }
+  .protect {
+    padding: 1.4rem 1.75rem;
+  }
+  .protect h3 {
+    margin-bottom: 0.35rem;
+    font-size: 1.5rem;
+  }
+  .protect p {
+    max-width: none;
+  }
+
+  @media (min-width: 60em) {
+    ol {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem;
+    }
+    li {
+      padding: 0 0 4.5rem;
+    }
+    li::before,
+    li:not(:last-child)::before {
+      top: auto;
+      bottom: 0;
+      height: 3.25rem;
+    }
+    li::after {
+      top: auto;
+      bottom: -8px;
+    }
+  }
+</style>

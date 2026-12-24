@@ -1,0 +1,70 @@
+Local containers with a local certificate, 24 December 2026. Test messages only.
+== http goes to https
+308 https://localhost/trust
+== www
+301 https://localhost/trust
+== headers
+HTTP/2 200 
+alt-svc: h3=":443"; ma=2592000
+cache-control: public, max-age=0
+content-encoding: gzip
+content-security-policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+date: Thu, 24 Dec 2026 16:45:35 GMT
+etag: W/"6184-1a2a8f0a568"
+last-modified: Thu, 24 Dec 2026 16:44:33 GMT
+permissions-policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+referrer-policy: same-origin
+strict-transport-security: max-age=31536000
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== compressed homepage html
+5414 bytes
+== large body
+413
+== image service
+404
+== server port not reachable from outside
+000
+== form, with a made-up visitor address each time
+303 303 303 303 303 429 429 
+== stored
+total 12
+drwx------ 2 node node 4096 Dec 24 16:45 .
+drwxr-xr-x 1 root root 4096 Dec 24 16:45 ..
+-rw------- 1 node node  440 Dec 24 16:45 2026-12-24.jsonl
+
+{"email":"test@example.com","message":"Test 1","receivedAt":"2026-12-24T16:45:36.110Z"}
+{"email":"test@example.com","message":"Test 2","receivedAt":"2026-12-24T16:45:36.125Z"}
+{"email":"test@example.com","message":"Test 3","receivedAt":"2026-12-24T16:45:36.137Z"}
+{"email":"test@example.com","message":"Test 4","receivedAt":"2026-12-24T16:45:36.150Z"}
+{"email":"test@example.com","message":"Test 5","receivedAt":"2026-12-24T16:45:36.162Z"}
+== server log
+site-1  |   local: http://localhost:8080 	
+site-1  |   network: http://192.168.16.2:8080
+site-1  | 
+site-1  | 16:45:36 [WARN] [content] The collection "insights" does not exist or is empty. Please check your content config file for errors.
+site-1  | 16:45:36 [WARN] [content] The collection "insights" does not exist or is empty. Please check your content config file for errors.
+== process user, read-only disk
+uid=1000(node) gid=1000(node) groups=1000(node)
+touch: cannot touch '/site/x': Read-only file system
+
+== live build stops while facts are missing
+exit 1
+0.261 Not ready to launch: 65 missing facts are visible.
+== new release, then roll back
+1
+eurasian-horizon-site:test-2
+rolled back in 6 s
+eurasian-horizon-site:test-1 Up 5 seconds (healthy)
+homepage 200
+== messages survived both changes
+5
+== backup and restore
+0
+5
+== old day file goes at the next start
+2026-12-24.jsonl

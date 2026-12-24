@@ -1,0 +1,11 @@
+slug: third
+name: Third product
+type: product
+
+capabilities: [ai]
+summary: Test product.
+does: [One thing]
+doesNot: [Another thing]
+order: 3
+reviewedOn: 2026-12-24
+reviewedBy: Test reviewer

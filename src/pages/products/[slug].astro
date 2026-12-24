@@ -1,0 +1,106 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import Button from '../../components/Button.astro';
+import EnquirySection from '../../components/EnquirySection.astro';
+import FactsPanel from '../../components/FactsPanel.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import RuledList from '../../components/RuledList.astro';
+import RuleDates from '../../components/RuleDates.astro';
+import { getCopy, localPath } from '../../i18n/index.ts';
+import { defaultLocale as locale } from '../../i18n/locales.ts';
+import Base from '../../layouts/Base.astro';
+import { getOffersOf, getProofs } from '../../lib/content.ts';
+import { formatDate } from '../../lib/format.ts';
+import { canBuy, offerPath, toneOf } from '../../lib/rules.ts';
+import { breadcrumbs } from '../../lib/structured-data.ts';
+import { site } from '../../site.ts';
+
+export async function getStaticPaths() {
+  return (await getOffersOf('product')).map((offer) => ({ params: { slug: offer.slug }, props: { offer } }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { offer } = Astro.props;
+const { pages } = getCopy(locale);
+const t = pages.product;
+const proofs = await getProofs(offer.slug);
+const onSale = canBuy(offer);
+const tone = toneOf[offer.type];
+const facts = [
+  { label: t.facts.version, value: offer.version },
+  { label: t.facts.hosting, value: offer.hosting },
+  { label: t.facts.price, value: offer.priceFrom ?? pages.priceMissing },
+  { label: t.facts.interfaces, value: offer.interfaces },
+  { label: t.facts.securityContact, value: site.securityEmail },
+  { label: t.facts.reviewed, value: `${formatDate(offer.reviewedOn, locale)}, ${offer.reviewedBy}` },
+];
+const structuredData = Astro.site && [
+  { '@type': 'Product', name: offer.name, description: offer.summary, brand: { '@type': 'Brand', name: site.name } },
+  breadcrumbs(Astro.site, [
+    { name: pages.products.title, path: localPath(locale, '/products') },
+    { name: offer.name, path: localPath(locale, offerPath(offer)) },
+  ]),
+];
+---
+
+<Base title={offer.name} description={offer.summary} locale={locale} tone={tone} structuredData={structuredData ?? []}>
+  <PageHeader
+    title={offer.name}
+    kind={t.kind[offer.readiness]}
+    lead={offer.summary}
+    parent={{ name: pages.products.title, path: '/products' }}
+    locale={locale}
+    tone={tone}
+  >
+    <Button href="#contact">{onSale ? t.demo : t.ask}</Button>
+    {offer.sample && <Button class="quiet" href={localPath(locale, offer.sample)}>{t.sample}</Button>}
+    <FactsPanel slot="aside" heading={t.facts.heading} facts={facts} />
+  </PageHeader>
+
+  <div class:list={['section wrap tone-white columns', { three: proofs.length > 0 }]}>
+    <section>
+      <h2>{t.does}</h2>
+      <RuledList items={offer.does} />
+    </section>
+    <section>
+      <h2>{pages.doesNot}</h2>
+      <RuledList items={offer.doesNot} />
+    </section>
+    {
+      proofs.length > 0 && (
+        <section>
+          <h2>{t.proof}</h2>
+          {proofs.map((proof) => (
+            <div class="proof">
+              <p class="result">{proof.result}</p>
+              <p>
+                {proof.customer}, {formatDate(proof.date, locale)}
+              </p>
+              <p>
+                {t.proofMethod}: {proof.method}
+              </p>
+            </div>
+          ))}
+        </section>
+      )
+    }
+  </div>
+
+  <RuleDates offer={offer.slug} locale={locale} />
+
+  <EnquirySection
+    locale={locale}
+    about={offer.slug}
+    heading={onSale ? t.demoHeading : t.plannedHeading}
+    intro={onSale ? t.demoIntro : t.plannedIntro}
+    {...onSale ? { question: t.demoQuestion, send: t.demoSend } : {}}
+  />
+</Base>
+
+<style>
+  .proof + .proof {
+    margin-top: 1.5rem;
+  }
+  .result {
+    font-weight: var(--weight-strong);
+  }
+</style>

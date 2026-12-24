@@ -1,0 +1,73 @@
+---
+/** A label, its control and its error text. The error sits beside the field and is read with it. */
+interface Props {
+  id: string;
+  label: string;
+  type?: 'text' | 'multiline';
+  required?: boolean;
+  autocomplete?: 'email' | 'name' | 'organization';
+  maxlength?: number;
+  error?: string | undefined;
+  value?: string;
+  /** Moves focus here on load. Only for the first field with an error. */
+  autofocus?: boolean;
+}
+const { id, label, type = 'text', required = true, autocomplete, maxlength, error, value, autofocus } = Astro.props;
+// Keep the email keyboard. The server accepts international addresses that type=email can reject.
+const emailInput = autocomplete === 'email'
+  ? { inputmode: 'email', autocapitalize: 'off', spellcheck: 'false' } as const
+  : {};
+const shared = {
+  id,
+  name: id,
+  required,
+  maxlength,
+  autofocus,
+  'aria-invalid': error ? ('true' as const) : undefined,
+  'aria-describedby': error ? `${id}-error` : undefined,
+};
+---
+
+<div class="field">
+  <label for={id}>{label}</label>
+  {
+    type === 'multiline' ? (
+      <textarea {...shared} rows="4" set:text={value ?? ''} />
+    ) : (
+      <input {...shared} type={type} value={value} autocomplete={autocomplete} {...emailInput} />
+    )
+  }
+  {error && <p id={`${id}-error`} class="error">{error}</p>}
+</div>
+
+<style>
+  .field {
+    display: grid;
+    gap: 0.5rem;
+  }
+  label {
+    font-size: var(--size-small);
+    font-weight: var(--weight-strong);
+  }
+  input,
+  textarea {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border: var(--rule) solid var(--slate);
+    border-radius: 0;
+    background: var(--white);
+    color: var(--night);
+    font: inherit;
+    line-height: 1.4;
+  }
+  textarea {
+    resize: vertical;
+  }
+  [aria-invalid='true'] {
+    border-color: var(--madder);
+  }
+  .error {
+    color: var(--madder);
+    font-size: var(--size-small);
+  }
+</style>

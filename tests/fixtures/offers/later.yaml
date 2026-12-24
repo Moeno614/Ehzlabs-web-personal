@@ -1,0 +1,11 @@
+slug: later
+name: Later product
+type: product
+readiness: planned
+capabilities: [blockchain]
+summary: Test product.
+does: [One thing]
+doesNot: [Another thing]
+order: 5
+reviewedOn: 2026-12-24
+reviewedBy: Test reviewer

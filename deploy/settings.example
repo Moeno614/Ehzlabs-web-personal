@@ -1,0 +1,13 @@
+# Copy to .env in the project folder on the server. .env is never committed.
+
+# Domain without https:// and without www.
+SITE_HOST=
+
+# Name of this release, such as 2026-12-24. Set an earlier name to roll back.
+VERSION=
+
+# "true" lets search engines in. The build then stops while a [missing fact] is visible.
+SITE_LIVE=
+
+# Whole days an enquiry is kept. Minimum 2. Leave empty to keep the form switched off.
+ENQUIRY_RETENTION_DAYS=

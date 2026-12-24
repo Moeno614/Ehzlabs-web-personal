@@ -1,0 +1,18 @@
+# Sample offer from the mockup. Replace with the real service.
+slug: blockchain-integration
+name: Blockchain integration
+shortName: Blockchain integration
+type: service
+capabilities: [blockchain]
+summary: We connect your records to a tamper-evident history shared between companies.
+doesNot: ["[What this service does not do]"]
+order: 4
+reviewedOn: "[Date]"
+reviewedBy: "[Reviewer]"
+length: "[weeks]"
+team: "[roles]"
+steps:
+  frame: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  prove: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  build: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }
+  handOver: { text: "[What happens in this step]", deliverable: "[What the client keeps]" }

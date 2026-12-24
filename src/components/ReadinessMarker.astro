@@ -1,0 +1,34 @@
+---
+import type { Offer } from '../content/schemas.ts';
+import { getCopy } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import { toneOf } from '../lib/rules.ts';
+
+/** A colour block plus words. The words carry the meaning; the colour repeats it. */
+interface Props {
+  offer: Pick<Offer, 'type' | 'readiness'>;
+  locale: Locale;
+}
+const { offer, locale } = Astro.props;
+---
+
+<span class="readiness">
+  <span class:list={['block', offer.readiness === 'planned' ? 'planned' : `tone-${toneOf[offer.type]}`]}></span>
+  {getCopy(locale).readiness[offer.readiness]}
+</span>
+
+<style>
+  .readiness {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .block {
+    flex: none;
+    width: 1.6rem;
+    height: 0.8rem;
+  }
+  .planned {
+    border: var(--rule) dashed currentColor;
+  }
+</style>

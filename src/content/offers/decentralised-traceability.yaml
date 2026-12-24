@@ -1,0 +1,10 @@
+# Sample topic from the mockup. Replace with the real research.
+slug: decentralised-traceability
+name: Decentralised traceability
+type: research
+capabilities: [blockchain, dpp]
+summary: Explores a shared history between companies that compete.
+doesNot: ["[What this research does not cover]"]
+order: 1
+reviewedOn: "[Date]"
+reviewedBy: "[Reviewer]"

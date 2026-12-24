@@ -1,0 +1,6 @@
+offer: product-passports
+customer: Customer with permission false
+result: Test result
+method: Test method
+date: 2026-12-01
+permissionToPublish: false

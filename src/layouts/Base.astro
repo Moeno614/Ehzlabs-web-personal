@@ -1,0 +1,93 @@
+---
+import '../styles/global.css';
+import latinFont from '@fontsource-variable/geologica/files/geologica-latin-wght-normal.woff2?url';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { getCopy } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import type { Tone } from '../lib/rules.ts';
+import { toScript, type JsonLd } from '../lib/structured-data.ts';
+import { site } from '../site.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  /** Header colour. On an offer page it states the offer type: use toneOf[offer.type]. */
+  tone?: Tone;
+  /** For pages that should not appear in search results, such as "message sent". */
+  noindex?: boolean;
+  /** Address of the main version, when this page is a variation of it. */
+  canonicalPath?: string;
+  structuredData?: JsonLd[];
+  article?: boolean;
+}
+const {
+  title,
+  description,
+  locale,
+  tone = 'white',
+  noindex = false,
+  canonicalPath = Astro.url.pathname,
+  structuredData = [],
+  article = false,
+} = Astro.props;
+const t = getCopy(locale);
+const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
+const absolute = (path: string) => Astro.site && new URL(path, Astro.site).href;
+const canonical = absolute(canonicalPath.replace(/(.)\/$/, '$1'));
+const pictures = ['weld', 'night', 'dusk', 'far'];
+const picture = absolute(`/social/${pictures.includes(tone) ? tone : 'weld'}.png`);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {(site.draft || noindex) && <meta name="robots" content="noindex" />}
+    {canonical && !noindex && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content={site.name} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {picture && <meta property="og:image" content={picture} />}
+    {picture && <meta name="twitter:card" content="summary_large_image" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
+    {
+      Astro.site && structuredData.length > 0 && (
+        <script is:inline type="application/ld+json" set:html={toScript(structuredData)} />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip tone-night" href="#main">{t.skipToContent}</a>
+    <Header locale={locale} tone={tone} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    padding: 0.75rem 1.25rem;
+    transform: translateY(-110%);
+  }
+  .skip:focus {
+    transform: none;
+    outline-offset: -6px;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

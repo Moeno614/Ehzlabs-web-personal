@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/** With href it is a link, without it a button. Colours come from the surface around it. */
+type Props =
+  | ({ href: string } & HTMLAttributes<'a'>)
+  | ({ href?: undefined } & HTMLAttributes<'button'>);
+const { class: className, ...attributes } = Astro.props;
+---
+
+{
+  attributes.href === undefined ? (
+    <button {...(attributes as HTMLAttributes<'button'>)} class:list={['button', className]}>
+      <slot />
+    </button>
+  ) : (
+    <a {...(attributes as HTMLAttributes<'a'>)} class:list={['button', className]}>
+      <slot />
+    </a>
+  )
+}
+
+<style>
+  .button {
+    display: inline-block;
+    padding: 0.85rem 1.5rem;
+    border: var(--rule) solid var(--button);
+    border-radius: var(--radius);
+    background: var(--button);
+    color: var(--button-ink);
+    font: inherit;
+    font-size: var(--size-small);
+    font-weight: var(--weight-strong);
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .button:hover {
+    text-decoration: underline;
+  }
+  .quiet {
+    border-color: currentColor;
+    background: transparent;
+    color: var(--ink);
+  }
+  .button:disabled {
+    border-style: dashed;
+    background: transparent;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: not-allowed;
+  }
+</style>

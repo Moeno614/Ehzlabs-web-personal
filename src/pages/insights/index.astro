@@ -1,0 +1,54 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import { getCopy, localPath } from '../../i18n/index.ts';
+import { defaultLocale as locale } from '../../i18n/locales.ts';
+import Base from '../../layouts/Base.astro';
+import { getInsights } from '../../lib/content.ts';
+import { formatDate } from '../../lib/format.ts';
+
+const t = getCopy(locale).pages.insights;
+const insights = await getInsights();
+---
+
+<Base title={t.title} description={t.lead} locale={locale} noindex={insights.length === 0}>
+  <PageHeader title={t.title} lead={t.lead} locale={locale} />
+  <div class="list wrap">
+    {
+      insights.length === 0 ? (
+        <p>
+          {t.empty}{' '}
+          <a href={localPath(locale, '/research')}>{t.emptyLink}</a>
+        </p>
+      ) : (
+        <ul>
+          {insights.map(({ id, data }) => (
+            <li>
+              <a href={localPath(locale, `/insights/${id}`)}>{data.title}</a>
+              <p>{t.byline(data.author, formatDate(data.publishedOn, locale))}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .list {
+    padding-bottom: var(--section);
+  }
+  li {
+    padding-block: 1.3rem;
+    border-top: var(--rule) solid var(--slate);
+  }
+  li a {
+    display: inline-block;
+    font-size: var(--size-row);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+  li p {
+    color: var(--slate);
+    font-size: var(--size-small);
+  }
+</style>

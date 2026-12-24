@@ -1,0 +1,26 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import TextSections from '../components/TextSections.astro';
+import { getCopy } from '../i18n/index.ts';
+import { defaultLocale as locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { rateWindowMinutes } from '../lib/enquiries.ts';
+import { retention, site } from '../site.ts';
+
+const { pages } = getCopy(locale);
+const t = pages.privacy;
+const sections = t.sections({
+  controller: site.legalName,
+  email: site.contactEmail,
+  retention,
+  hosting: site.hostingRegion,
+  minutes: rateWindowMinutes,
+});
+---
+
+<Base title={t.title} description={t.lead} locale={locale}>
+  <PageHeader title={t.title} lead={t.lead} kind={pages.needsLegalReview} locale={locale} />
+  <div class="section wrap tone-haze prose">
+    <TextSections sections={sections} />
+  </div>
+</Base>

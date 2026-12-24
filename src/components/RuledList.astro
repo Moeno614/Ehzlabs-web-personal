@@ -1,0 +1,19 @@
+---
+/** A plain list with a line under each item. */
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+---
+
+<ul>
+  {items.map((item) => <li>{item}</li>)}
+</ul>
+
+<style>
+  li {
+    padding-block: 0.75rem;
+    border-bottom: var(--rule) solid var(--line);
+    line-height: 1.45;
+  }
+</style>

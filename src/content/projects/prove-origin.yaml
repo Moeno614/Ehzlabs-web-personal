@@ -1,0 +1,16 @@
+# Sample project from the mockup. Replace with the real project.
+slug: prove-origin
+offer: decentralised-traceability
+question: Can companies prove origin without revealing suppliers?
+dates: { start: "[start]", end: "[end]" }
+partners:
+  - { name: "[Coordinator]" }
+  - { name: "[Partner]", country: "[country]" }
+  - { name: Eurasian Horizon, role: "[role]" }
+funder: "[Funder]"
+grantNumber: "[grant no.]"
+outputs:
+  - { date: "[Date]", title: "[Paper or repository]" }
+order: 1
+method: "[Two or three plain sentences: the problem, the method, and what would count as a useful answer.]"
+didNotWork: ["[What did not work, or what is still open]"]

@@ -1,0 +1,15 @@
+# Sample offer from the mockup. Replace with the real product.
+slug: digital-twins
+name: "[Twin product]"
+shortName: Digital twins
+type: product
+capabilities: [digital-twin, ai]
+summary: See how equipment and assets behave before you change them.
+doesNot: ["[What this product does not do]"]
+hosting: "[Region, or your own cloud]"
+version: "[x.y, release date]"
+order: 2
+reviewedOn: "[Date]"
+reviewedBy: "[Reviewer]"
+does: ["[What this product does]"]
+interfaces: "[Interfaces]"

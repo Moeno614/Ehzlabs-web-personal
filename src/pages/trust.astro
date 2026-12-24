@@ -1,0 +1,66 @@
+---
+import Button from '../components/Button.astro';
+import FactsPanel from '../components/FactsPanel.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RuledList from '../components/RuledList.astro';
+import passport from '../data/site-passport.json';
+import { getCopy, localPath } from '../i18n/index.ts';
+import { defaultLocale as locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { formatDate } from '../lib/format.ts';
+import { retention, site } from '../site.ts';
+
+const t = getCopy(locale).pages.trust;
+const f = t.passportFacts;
+const kilobytes = (bytes: number) => `${(bytes / 1000).toFixed(bytes < 10_000 ? 1 : 0)} KB`;
+const lastAudit: string | null = passport.lastAudit;
+// Measured by `npm run measure`. The page tests fail if these figures stop being true.
+const facts = [
+  { label: f.audit, value: lastAudit ? formatDate(lastAudit, locale) : f.auditMissing },
+  { label: f.weight, value: kilobytes(passport.homepageBytes) },
+  { label: f.script, value: kilobytes(passport.scriptBytes) },
+  { label: f.thirdParties, value: f.pages(passport.thirdPartyRequests, passport.pages) },
+  { label: f.cookies, value: f.pages(passport.cookies, passport.pages) },
+  { label: f.measured, value: formatDate(passport.measuredOn, locale) },
+  { label: t.hosting, value: site.hostingRegion },
+];
+---
+
+<Base title={t.title} description={t.lead} locale={locale}>
+  <PageHeader title={t.title} lead={t.lead} locale={locale}>
+    <Button href="#report-a-vulnerability">{t.report}</Button>
+  </PageHeader>
+  <div class="section wrap tone-haze columns">
+    <section id="site-passport">
+      <h2>{t.passport}</h2>
+      <p>{t.passportText}</p>
+    </section>
+    <div><FactsPanel heading={t.passport} facts={facts} /></div>
+  </div>
+  <div class="section wrap tone-white prose">
+    <section>
+      <h2>{t.security}</h2>
+      <RuledList items={t.securityItems} />
+    </section>
+    <section>
+      <h2>{t.data}</h2>
+      <p>{t.dataWebsite(retention)}</p>
+      <p>{t.dataCustomers}</p>
+    </section>
+    <section>
+      <h2>{t.processors}</h2>
+      <p>{site.hostingRegion}</p>
+      <p>{t.processorsText}</p>
+    </section>
+    <section id="report-a-vulnerability">
+      <h2>{t.report}</h2>
+      <p>{t.reportText(site.securityEmail)}</p>
+      <p>{t.reportTerms}</p>
+    </section>
+    <section>
+      <h2>{t.accessibility}</h2>
+      <p>{t.accessibilityText}</p>
+      <p><a href={localPath(locale, '/accessibility')}>{t.accessibilityLink}</a></p>
+    </section>
+  </div>
+</Base>

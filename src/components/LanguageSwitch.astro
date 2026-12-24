@@ -1,0 +1,41 @@
+---
+import { getCopy, localPath } from '../i18n/index.ts';
+import { localeNames, locales, type Locale } from '../i18n/locales.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+if (locales.length < 2) return null;
+const t = getCopy(locale);
+---
+
+<slot />
+<ul class="languages" aria-label={t.language}>
+  {
+    locales.map((code) => (
+      <li lang={code}>
+        {code === locale ? (
+          <span aria-current="true">{localeNames[code]}</span>
+        ) : (
+          <a href={localPath(code, '/')} hreflang={code}>
+            {localeNames[code]}
+          </a>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+  a,
+  span {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+</style>

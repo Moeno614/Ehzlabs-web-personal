@@ -1,0 +1,47 @@
+---
+import { getCopy, localPath } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { getOffers } from '../lib/content.ts';
+import { toneOf } from '../lib/rules.ts';
+import OfferRow from './OfferRow.astro';
+import PageHeader from './PageHeader.astro';
+
+/** The whole page for /products and /services. */
+interface Props {
+  type: 'product' | 'service';
+  locale: Locale;
+}
+const { type, locale } = Astro.props;
+const { pages, footer } = getCopy(locale);
+const t = type === 'product' ? pages.products : pages.services;
+const offers = await getOffers(type);
+const tone = toneOf[type];
+---
+
+<Base title={t.title} description={t.lead} locale={locale} tone={tone}>
+  <PageHeader title={t.title} lead={t.lead} locale={locale} tone={tone} />
+  <section class="section wrap tone-white" aria-label={t.title}>
+    {
+      offers.length > 0 ? (
+        <ul>
+          {offers.map((offer) => (
+            <OfferRow offer={offer} locale={locale} />
+          ))}
+        </ul>
+      ) : (
+        <p>{t.empty}</p>
+      )
+    }
+    <p class="more"><a href={localPath(locale, '/portfolio')}>{footer.portfolio}</a></p>
+  </section>
+</Base>
+
+<style>
+  .section {
+    padding-block: clamp(2rem, 1.5rem + 1.5vw, 3.5rem) var(--section);
+  }
+  .more {
+    margin-top: 2rem;
+  }
+</style>

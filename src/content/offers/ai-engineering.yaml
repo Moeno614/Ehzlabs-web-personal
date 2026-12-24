@@ -1,0 +1,26 @@
+# Sample offer from the mockup. Replace with the real service.
+slug: ai-engineering
+name: AI engineering
+shortName: AI engineering
+type: service
+capabilities: [ai, privacy]
+summary: We build AI models that run on your infrastructure.
+doesNot: ["[What this service does not do]"]
+order: 1
+reviewedOn: "[Date]"
+reviewedBy: "[Reviewer]"
+length: "[weeks]"
+team: "[roles]"
+steps:
+  frame:
+    text: Agree the decision the model should improve, and how we will know.
+    deliverable: a one-page brief
+  prove:
+    text: Test on a small, real sample before committing to a build.
+    deliverable: a go or no-go report
+  build:
+    text: Ship in your environment, with tests and access controls.
+    deliverable: working software
+  handOver:
+    text: Train your team and document how to run it without us.
+    deliverable: a runbook

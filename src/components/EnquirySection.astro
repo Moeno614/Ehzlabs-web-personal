@@ -1,0 +1,38 @@
+---
+import type { ComponentProps } from 'astro/types';
+import EnquiryForm from './EnquiryForm.astro';
+
+/** A heading and introduction beside the enquiry form. */
+interface Props extends Omit<ComponentProps<typeof EnquiryForm>, 'labelledby'> {
+  heading: string;
+  intro: string;
+  /** Use haze after a white section, so the two do not run together. */
+  tone?: 'white' | 'haze';
+}
+const { heading, intro, tone = 'white', ...form } = Astro.props;
+---
+
+<section id="contact" class={`section wrap tone-${tone}`} aria-labelledby="contact-heading">
+  <div>
+    <h2 id="contact-heading">{heading}</h2>
+    <p>{intro}</p>
+  </div>
+  <EnquiryForm {...form} labelledby="contact-heading" />
+</section>
+
+<style>
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem 5rem;
+  }
+  h2 {
+    max-width: 11em;
+    margin-bottom: 1.5rem;
+  }
+  @media (min-width: 60em) {
+    .section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    }
+  }
+</style>

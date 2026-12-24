@@ -1,0 +1,57 @@
+---
+import type { Project } from '../content/schemas.ts';
+import { getCopy } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+
+/** EU emblem, funding statement and disclaimer. Renders only for projects the EU funds. */
+interface Props {
+  funding: NonNullable<Project['euFunding']>;
+  locale: Locale;
+}
+const { funding, locale } = Astro.props;
+const t = getCopy(locale).pages.project;
+
+// Twelve upright gold stars on a circle, drawn to the emblem's published proportions.
+const star = (cx: number, cy: number, r: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const radius = i % 2 === 0 ? r : r * 0.381966;
+    const angle = (i * Math.PI) / 5 - Math.PI / 2;
+    return `${(cx + radius * Math.cos(angle)).toFixed(3)},${(cy + radius * Math.sin(angle)).toFixed(3)}`;
+  }).join(' ');
+const stars = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i * Math.PI) / 6;
+  return star(27 + 12 * Math.sin(angle), 18 - 12 * Math.cos(angle), 2);
+});
+---
+
+<div class="eu">
+  <div class="statement">
+    <svg viewBox="0 0 54 36" role="img" aria-label={t.euEmblem}>
+      <path fill="#039" d="M0 0h54v36H0z"></path>
+      {stars.map((points) => <polygon fill="#fc0" points={points}></polygon>)}
+    </svg>
+    <p>{t.eu[funding.statement]}</p>
+  </div>
+  <p class="disclaimer">{funding.disclaimer}</p>
+</div>
+
+<style>
+  .eu {
+    margin-bottom: 1.1rem;
+  }
+  .statement {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-weight: var(--weight-strong);
+    line-height: 1.3;
+  }
+  svg {
+    flex: none;
+    width: 6rem;
+  }
+  .disclaimer {
+    margin-top: 0.9rem;
+    font-size: var(--size-small);
+  }
+</style>

@@ -1,0 +1,47 @@
+✔ dist: both header actions use the local form when present and the footer always offers Contact (4.425667ms)
+✔ dist: email is required with an email keyboard and no native format check (0.720125ms)
+✔ dist: English is the document language with no single-language menu (0.526833ms)
+✔ dist: the introduction and description explain EU passports, twins and data protection (0.176542ms)
+✔ dist: every passport view starts with the product and both access decisions (0.254125ms)
+✔ dist: the sample leads back to the passport product (0.130958ms)
+✔ dist: all filtered portfolios have a single reset beside the count (0.252459ms)
+✔ dist: every internal link and anchor leads somewhere (3.267917ms)
+✔ dist: every page has one h1, its own title, a description and unique ids (0.856292ms)
+✔ dist: no inline code or outside files (0.745959ms)
+✔ dist-fixtures: both header actions use the local form when present and the footer always offers Contact (1.076583ms)
+✔ dist-fixtures: email is required with an email keyboard and no native format check (0.250375ms)
+✔ dist-fixtures: English is the document language with no single-language menu (0.3275ms)
+✔ dist-fixtures: the introduction and description explain EU passports, twins and data protection (0.10625ms)
+✔ dist-fixtures: every passport view starts with the product and both access decisions (0.1865ms)
+✔ dist-fixtures: the sample leads back to the passport product (0.095666ms)
+✔ dist-fixtures: all filtered portfolios have a single reset beside the count (0.16725ms)
+✔ dist-fixtures: every internal link and anchor leads somewhere (1.162292ms)
+✔ dist-fixtures: every page has one h1, its own title, a description and unique ids (0.5605ms)
+✔ dist-fixtures: no inline code or outside files (0.443292ms)
+✔ dist-passport: both header actions use the local form when present and the footer always offers Contact (1.103791ms)
+✔ dist-passport: email is required with an email keyboard and no native format check (0.264167ms)
+✔ dist-passport: English is the document language with no single-language menu (0.68825ms)
+✔ dist-passport: the introduction and description explain EU passports, twins and data protection (0.03575ms)
+✔ dist-passport: every passport view starts with the product and both access decisions (0.107083ms)
+✔ dist-passport: the sample leads back to the passport product (0.039416ms)
+✔ dist-passport: all filtered portfolios have a single reset beside the count (0.121708ms)
+✔ dist-passport: every internal link and anchor leads somewhere (0.939916ms)
+✔ dist-passport: every page has one h1, its own title, a description and unique ids (0.559958ms)
+✔ dist-passport: no inline code or outside files (0.442667ms)
+✔ the draft site is hidden from search engines and has no sitemap (0.139834ms)
+✔ a live site has canonical addresses, a sitemap and valid structured data (0.411ms)
+✔ proof shows only with permission (3.267042ms)
+✔ the EU emblem shows only on the EU-funded project (2.88025ms)
+✔ planned products are never offered as available (0.137417ms)
+✔ missing facts and empty lists have their own text (0.211167ms)
+✔ unknown project funding stays a visible question (0.1105ms)
+✔ the passport build uses the real homepage with its QR code and enabled form (0.184167ms)
+✔ the disabled build still purges expired enquiries at startup (12.560583ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.038792
